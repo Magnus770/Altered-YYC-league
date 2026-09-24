@@ -111,15 +111,53 @@
     };
   }
 
+  // Made-up players so demo mode shows what results look like. Each has favourite
+  // time slots and a few weeks they're away; the random seed keeps it stable.
+  function exampleResponses() {
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const people = [
+      ['Jordan (example)', { 'sat-aft': 0.85, 'sun-aft': 0.6, 'fri-eve': 0.3 }],
+      ['Priya (example)', { 'wed-eve': 0.7, 'fri-eve': 0.6, 'sat-aft': 0.5 }],
+      ['Marco (example)', { 'sat-aft': 0.75, 'sat-eve': 0.6, 'sun-aft': 0.4 }],
+      ['Aiko (example)', { 'fri-eve': 0.8, 'sat-eve': 0.5, 'sat-aft': 0.4 }],
+      ['Sam (example)', { 'sun-aft': 0.8, 'sat-aft': 0.6, 'wed-eve': 0.3 }],
+      ['Leila (example)', { 'wed-eve': 0.6, 'sat-aft': 0.7, 'sun-aft': 0.5 }]
+    ];
+    const out = {};
+    people.forEach(([name, likes]) => {
+      const away = new Set(WEEKS.filter(() => rand() < 0.15).map((w) => w.key));
+      const availability = {};
+      WEEKS.forEach((w) => {
+        if (away.has(w.key)) return;
+        Object.values(w.cells).forEach((s) => {
+          const r = rand();
+          const p = likes[s.def.id] || 0.05;
+          if (r < p) availability[s.id] = 'y';
+          else if (r < p + 0.12) availability[s.id] = 'm';
+        });
+      });
+      out[nameKey(name)] = { name, pin: '0000', availability, note: '', updatedAt: new Date().toISOString() };
+    });
+    return out;
+  }
+
   function demoApi() {
     const KEY = 'altered-league-demo';
-    const load = () => store('local', KEY) || { responses: {}, schedule: null };
-    const save = (db) => store('local', KEY, db);
+    let mem = null; // used when browser storage is unavailable
+    const load = () => {
+      if (!mem) mem = store('local', KEY) || { responses: exampleResponses(), schedule: null };
+      return mem;
+    };
+    const save = (db) => { mem = db; store('local', KEY, db); };
     const ok = (v) => Promise.resolve(v);
     const fail = (msg) => Promise.reject(new Error(msg));
     const checkKey = (k) => k === 'demo';
     return {
       demo: true,
+      reset(withExamples) {
+        save({ responses: withExamples ? exampleResponses() : {}, schedule: null });
+      },
       getState() {
         const db = load();
         return ok({
@@ -155,6 +193,8 @@
   }
 
   const api = CFG.apiUrl ? remoteApi(CFG.apiUrl) : demoApi();
+  // Embedded previews (such as a claude.ai artifact) block file downloads.
+  const CAN_DOWNLOAD = !window.claude;
 
   // ---------- app state ----------
 
@@ -179,7 +219,8 @@
     maxGap: CFG.maxDaysBetween,
     venue: CFG.venue || '',
     message: '',
-    tab: 'availability'
+    tab: 'availability',
+    confirming: null
   };
 
   function responseFor(name) {
@@ -297,7 +338,7 @@
           <p class="eyebrow">Official schedule</p>
           <h2>${sch.events.length} league events</h2>
         </div>
-        <button type="button" class="btn" data-action="ics">Add to calendar</button>
+        ${CAN_DOWNLOAD ? '<button type="button" class="btn" data-action="ics">Add to calendar</button>' : ''}
       </div>
       ${sch.venue ? `<p class="venue">📍 ${esc(sch.venue)}</p>` : ''}
       ${sch.message ? `<p class="message">${esc(sch.message)}</p>` : ''}
@@ -474,8 +515,8 @@
       <label class="block">Venue <input id="in-venue" type="text" maxlength="120" value="${esc(state.venue)}" placeholder="Store name and address"></label>
       <label class="block">Message to players <textarea id="in-message" rows="2" maxlength="500" placeholder="Optional">${esc(state.message)}</textarea></label>
       <div class="save-row">
-        <button type="button" class="btn primary" data-action="publish" ${picks.length ? '' : 'disabled'}>Publish schedule</button>
-        ${state.schedule ? '<button type="button" class="btn-link danger" data-action="unpublish">Unpublish</button>' : ''}
+        <button type="button" class="btn primary" data-action="publish" ${picks.length ? '' : 'disabled'}>${state.confirming === 'publish' ? 'Tap again to publish' : 'Publish schedule'}</button>
+        ${state.schedule ? `<button type="button" class="btn-link danger" data-action="unpublish">${state.confirming === 'unpublish' ? 'Tap again to unpublish' : 'Unpublish'}</button>` : ''}
       </div>
       ${msgHtml}
 
@@ -484,7 +525,7 @@
         const c = Object.values(r.availability || {});
         return `<li><div><strong>${esc(r.name)}</strong> <span class="hint">${c.filter((v) => v === 'y').length} available, ${c.filter((v) => v === 'm').length} if needed${r.updatedAt ? ` · updated ${esc(new Date(r.updatedAt).toLocaleDateString())}` : ''}</span>
           ${r.note ? `<div class="hint">“${esc(r.note)}”</div>` : ''}</div>
-          <button type="button" class="btn-link danger" data-delete="${esc(r.name)}">Delete</button></li>`;
+          <button type="button" class="btn-link danger" data-delete="${esc(r.name)}">${state.confirming === `delete:${r.name}` ? 'Tap again to delete' : 'Delete'}</button></li>`;
       }).join('')}</ul>` : '<p class="hint">Nobody yet.</p>'}
     </div>`;
   }
@@ -584,6 +625,16 @@
     const t = e.target.closest('button');
     if (!t) return;
 
+    // Destructive or public actions need a second tap on the same button.
+    const confirmKey = t.dataset.delete ? `delete:${t.dataset.delete}` : ['publish', 'unpublish'].includes(t.dataset.action) ? t.dataset.action : null;
+    if (confirmKey && state.confirming !== confirmKey) {
+      state.confirming = confirmKey;
+      return render();
+    }
+    const wasArmed = state.confirming;
+    state.confirming = null;
+    if (wasArmed && !confirmKey) render();
+
     if (t.dataset.tab) { state.tab = t.dataset.tab; return render(); }
 
     if (t.dataset.slot) {
@@ -620,7 +671,6 @@
 
     if (t.dataset.delete) {
       const name = t.dataset.delete;
-      if (!confirm(`Delete ${name}'s response? This can't be undone.`)) return;
       return adminCall(() => api.deleteResponse({ adminKey: state.adminKey, name }), `Deleted ${name}'s response.`);
     }
 
@@ -631,6 +681,11 @@
         state.draftDirty = true;
         return render();
       case 'refresh': return refresh();
+      case 'demo-reset':
+      case 'demo-empty':
+        api.reset(t.dataset.action === 'demo-reset');
+        Object.assign(state, { loaded: false, selected: new Set(), focus: null, draft: {}, note: '', draftDirty: false, loadedFor: null, saveMsg: null, adminMsg: null, message: '', venue: CFG.venue || '' });
+        return refresh();
       case 'ics': return downloadIcs();
       case 'unlock': {
         const key = document.getElementById('in-admin').value;
@@ -663,10 +718,8 @@
         return render();
       }
       case 'publish':
-        if (!confirm('Publish this schedule? Everyone who opens the page will see it.')) return;
         return adminCall(() => api.publish({ adminKey: state.adminKey, schedule: buildSchedule() }), 'Schedule published.');
       case 'unpublish':
-        if (!confirm('Remove the published schedule?')) return;
         return adminCall(() => api.publish({ adminKey: state.adminKey, schedule: null }), 'Schedule unpublished.');
     }
   });

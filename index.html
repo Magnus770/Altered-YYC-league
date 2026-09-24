@@ -13,10 +13,14 @@
       <p class="eyebrow" id="season-name"></p>
       <h1 id="league-name">League Scheduler</h1>
       <p class="sub" id="season-range"></p>
-      <p class="demo-banner" id="demo-banner" hidden>
-        Demo mode: responses are saved only in this browser. Add your Google Apps Script URL to
-        <code>config.js</code> so players can share one schedule (see README).
-      </p>
+      <div class="demo-banner" id="demo-banner" hidden>
+        <p><strong>Test mode.</strong> Anything you enter is saved only in this browser, so nobody else sees it.
+        Six example players are filled in so you can see how results look. The organizer key is <code>demo</code>.</p>
+        <p class="demo-actions">
+          <button type="button" class="btn-link" data-action="demo-reset">Reset example data</button>
+          <button type="button" class="btn-link" data-action="demo-empty">Start with no players</button>
+        </p>
+      </div>
     </div>
   </header>
 

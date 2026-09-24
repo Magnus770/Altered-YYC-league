@@ -80,6 +80,8 @@ h3 { font-size: 0.95rem; margin: 20px 0 6px; }
 .site-header { padding: 32px 0 20px; }
 .eyebrow { margin: 0 0 4px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 .sub { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
+.demo-banner p { margin: 0; }
+.demo-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px !important; }
 .demo-banner { margin: 16px 0 0; padding: 10px 12px; border-radius: var(--radius); background: var(--maybe-bg); color: var(--text); font-size: 0.9rem; }
 code { font-size: 0.9em; }
 
