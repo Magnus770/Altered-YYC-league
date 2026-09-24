@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>League Scheduler</title>
+  <meta name="description" content="Submit your availability for the league season.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow" id="season-name"></p>
+      <h1 id="league-name">League Scheduler</h1>
+      <p class="sub" id="season-range"></p>
+      <p class="demo-banner" id="demo-banner" hidden>
+        Demo mode: responses are saved only in this browser. Add your Google Apps Script URL to
+        <code>config.js</code> so players can share one schedule (see README).
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="published" class="card published" hidden></section>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" class="tab" data-tab="availability" aria-selected="true">My availability</button>
+      <button role="tab" class="tab" data-tab="results" aria-selected="false">Group results</button>
+    </nav>
+
+    <p class="status-line" id="load-status">Loading…</p>
+
+    <section id="tab-availability" class="tab-panel"></section>
+    <section id="tab-results" class="tab-panel" hidden></section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>Altered TCG league scheduler · availability is visible to everyone in the league</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
