@@ -20,6 +20,8 @@ window.LEAGUE_CONFIG = {
   // ids must be lowercase letters, numbers, or dashes, and must not change once
   // players have started responding.
   slots: [
+    { id: 'mon-eve', day: 1, label: 'Mon evening', short: 'Mon eve', start: '18:30', end: '22:00' },
+    { id: 'tue-eve', day: 2, label: 'Tue evening', short: 'Tue eve', start: '18:30', end: '22:00' },
     { id: 'wed-eve', day: 3, label: 'Wed evening', short: 'Wed eve', start: '18:30', end: '22:00' },
     { id: 'fri-eve', day: 5, label: 'Fri evening', short: 'Fri eve', start: '18:30', end: '22:30' },
     { id: 'sat-aft', day: 6, label: 'Sat afternoon', short: 'Sat aft', start: '12:00', end: '16:00' },

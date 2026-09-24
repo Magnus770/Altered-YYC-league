@@ -139,7 +139,7 @@ textarea { resize: vertical; }
 /* ---------- grids ---------- */
 
 .grid-scroll { overflow-x: auto; margin: 12px -4px 0; padding: 0 4px 4px; }
-.grid { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 440px; table-layout: fixed; }
+.grid { border-collapse: separate; border-spacing: 4px; width: 100%; min-width: 560px; table-layout: fixed; }
 .grid th { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-align: center; vertical-align: bottom; padding: 0 2px 4px; }
 .grid .week-col { width: 84px; text-align: left; white-space: nowrap; }
 .grid tbody th.week-col { vertical-align: middle; font-weight: 500; }
@@ -174,10 +174,15 @@ textarea { resize: vertical; }
 
 @media (max-width: 560px) {
   .card { padding: 14px 12px; }
-  .grid { min-width: 300px; border-spacing: 3px; }
-  .grid .week-col { width: 48px; }
-  .grid th { font-size: 0.72rem; padding: 0 0 4px; }
-  .col-time { font-size: 0.64rem; }
+  .grid { min-width: 0; border-spacing: 2px; }
+  .grid .week-col { width: 44px; }
+  .grid tbody th.week-col { font-size: 0.7rem; }
+  .grid th { font-size: 0.68rem; padding: 0 0 4px; }
+  .col-time { font-size: 0.6rem; line-height: 1.25; }
+  .cell-date { left: 3px; font-size: 0.62rem; }
+  .heat .heat-count { font-size: 0.9rem; }
+  .heat .heat-count small { display: block; line-height: 1; margin: 0; }
+  .heat { flex-direction: column; padding-top: 8px; }
   .week-rest, .lbl-full { display: none; }
   .lbl-short { display: inline; }
   .grid-scroll { margin: 12px -6px 0; padding: 0 0 4px; }

@@ -118,11 +118,11 @@
     const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const people = [
       ['Jordan (example)', { 'sat-aft': 0.85, 'sun-aft': 0.6, 'fri-eve': 0.3 }],
-      ['Priya (example)', { 'wed-eve': 0.7, 'fri-eve': 0.6, 'sat-aft': 0.5 }],
+      ['Priya (example)', { 'tue-eve': 0.5, 'wed-eve': 0.7, 'fri-eve': 0.6, 'sat-aft': 0.5 }],
       ['Marco (example)', { 'sat-aft': 0.75, 'sat-eve': 0.6, 'sun-aft': 0.4 }],
       ['Aiko (example)', { 'fri-eve': 0.8, 'sat-eve': 0.5, 'sat-aft': 0.4 }],
-      ['Sam (example)', { 'sun-aft': 0.8, 'sat-aft': 0.6, 'wed-eve': 0.3 }],
-      ['Leila (example)', { 'wed-eve': 0.6, 'sat-aft': 0.7, 'sun-aft': 0.5 }]
+      ['Sam (example)', { 'mon-eve': 0.45, 'sun-aft': 0.8, 'sat-aft': 0.6, 'wed-eve': 0.3 }],
+      ['Leila (example)', { 'tue-eve': 0.4, 'wed-eve': 0.6, 'sat-aft': 0.7, 'sun-aft': 0.5 }]
     ];
     const out = {};
     people.forEach(([name, likes]) => {
