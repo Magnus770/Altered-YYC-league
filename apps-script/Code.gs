@@ -21,8 +21,8 @@ const NOTIFY = true;        // email the Sheet owner on each sign-up
 const MAX_TICKETS = 8;
 const TICKETS = {basic: ['Entry', 15], gift: ['Entry + random gift', 25]};
 const DECKS = {play: 'Builds at the event', build: 'Build my deck for me', early: 'Boosters early'};
-const HEAD = ['Submitted', 'Order', 'Booked by', 'Contact', 'Attendee', 'Ticket', 'Price', 'Deck',
-  'Jan 1', 'Jan 2', 'Payment', 'Notes', 'Paid', 'In Jan 1', 'In Jan 2', 'Boosters given early', 'Gift given'];
+const HEAD = ['Submitted', 'Order', 'Booked by', 'Phone', 'Attendee', 'Ticket', 'Price', 'Deck',
+  'Jan 1', 'Jan 2', 'Payment', 'Notes', 'Paid', 'In Jan 1', 'In Jan 2', 'Boosters given early', 'Gift given', 'Email'];
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
@@ -34,6 +34,8 @@ function setup() {
     sh.getRange(2, 13, 999, 5).insertCheckboxes();
     sh.getRange('G2:G1000').setNumberFormat('$0');
   }
+  // Older sheets: rename Contact to Phone and add the Email column.
+  sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
   const st = ss.getSheetByName(SETTINGS) || ss.insertSheet(SETTINGS);
   if (st.getLastRow() === 0) {
     st.getRange('A1:B4').setValues([
@@ -111,11 +113,12 @@ function doPost(e) {
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ok: false, error: 'Bad request.'}); }
   if (d.website) return json_({ok: true, order: 'OK', total: 0}); // bot trap
 
-  const name = clean_(d.name, 60), contact = clean_(d.contact, 100), notes = clean_(d.notes, 400);
+  const name = clean_(d.name, 60), phone = clean_(d.phone || d.contact, 30), email = clean_(d.email, 100), notes = clean_(d.notes, 400);
   const d1 = !!d.d1, d2 = !!d.d2;
   const pay = d.pay === 'etransfer' ? 'e-Transfer' : 'Cash at the door';
   const people = Array.isArray(d.people) ? d.people.slice(0, MAX_TICKETS) : [];
-  if (!name || !contact) return json_({ok: false, error: 'Please add your name and a way to reach you.'});
+  if (!name) return json_({ok: false, error: 'Please add your name.'});
+  if (phone.replace(/\D/g, '').length < 10) return json_({ok: false, error: 'Please add a phone number, including the area code.'});
   if (!d1 && !d2) return json_({ok: false, error: 'Please pick at least one day.'});
   if (!people.length || people.some(p => !clean_(p.name, 60))) return json_({ok: false, error: 'Please add a name for every ticket.'});
 
@@ -136,8 +139,8 @@ function doPost(e) {
     const out = people.map(p => {
       const t = TICKETS[p.ticket] || TICKETS.basic;
       total += t[1];
-      return [now, order, name, contact, clean_(p.name, 60), t[0], t[1], DECKS[p.deck] || DECKS.play,
-        d1 ? 'Yes' : '', d2 ? 'Yes' : '', pay, notes, false, false, false, false, false];
+      return [now, order, name, phone, clean_(p.name, 60), t[0], t[1], DECKS[p.deck] || DECKS.play,
+        d1 ? 'Yes' : '', d2 ? 'Yes' : '', pay, notes, false, false, false, false, false, email];
     });
     const sh = SpreadsheetApp.getActive().getSheetByName(SHEET);
     sh.getRange(sh.getLastRow() + 1, 1, out.length, HEAD.length).setValues(out);
@@ -147,7 +150,7 @@ function doPost(e) {
       try {
         MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
           'New Altered sign-up: ' + name + ' (' + out.length + ' ticket' + (out.length > 1 ? 's' : '') + ')',
-          'Order ' + order + '\nBooked by: ' + name + ' (' + contact + ')\nDays: ' + [d1 && 'Jan 1', d2 && 'Jan 2'].filter(Boolean).join(', ') +
+          'Order ' + order + '\nBooked by: ' + name + '\nPhone: ' + phone + (email ? '\nEmail: ' + email : '') + '\nDays: ' + [d1 && 'Jan 1', d2 && 'Jan 2'].filter(Boolean).join(', ') +
           '\nPayment: ' + pay + ', $' + total + '\n\n' + out.map(r => r[4] + ': ' + r[5] + ', ' + r[7]).join('\n') + (notes ? '\n\nNotes: ' + notes : ''));
       } catch (err) { /* email is optional */ }
     }

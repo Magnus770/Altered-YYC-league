@@ -136,11 +136,12 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:14px}
   <p class="lead">Book for yourself, or for your whole group. Each person needs a ticket.</p>
   <div class="msg" id="gate"></div>
   <form id="form" novalidate>
+    <label class="f">Your name <input type="text" id="f-name" maxlength="60" autocomplete="name" required></label>
     <div class="grid2">
-      <label class="f">Your name <input type="text" id="f-name" maxlength="60" autocomplete="name" required></label>
-      <label class="f">Email or phone <input type="text" id="f-contact" maxlength="100" autocomplete="email" required></label>
+      <label class="f">Phone number <input type="tel" id="f-phone" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="403 555 0123" required></label>
+      <label class="f"><span>Email <span class="note" style="font-weight:400">(optional)</span></span><input type="email" id="f-email" maxlength="100" autocomplete="email"></label>
     </div>
-    <span class="note" style="margin-top:-10px">Only the organizer sees your contact details. Players' names show on this page as first name and last initial.</span>
+    <span class="note" style="margin-top:-10px">We'll text or call you about the event. Only the organizer sees your phone and email. Players' names show on this page as first name and last initial.</span>
     <fieldset><legend>Which days?</legend>
       <label class="opt"><input type="checkbox" id="f-d1"> <span>Fri, Jan 1, 1 to 5 pm</span></label>
       <label class="opt"><input type="checkbox" id="f-d2"> <span>Sat, Jan 2, 1 to 5 pm</span></label>
@@ -247,9 +248,10 @@ if(!API){$('gate').textContent='Sign-ups open soon. Check back shortly.';$('save
 
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();readPeople();
-  const body={name:$('f-name').value.trim(),contact:$('f-contact').value.trim(),d1:$('f-d1').checked,d2:$('f-d2').checked,
+  const body={name:$('f-name').value.trim(),phone:$('f-phone').value.trim(),email:$('f-email').value.trim(),d1:$('f-d1').checked,d2:$('f-d2').checked,
     people:people.map(p=>({...p,name:p.name.trim()})),pay:$('p-et').checked?'etransfer':'cash',notes:$('f-notes').value.trim(),website:$('f-website').value};
-  const bad=!body.name?['f-name','Please add your name.']:!body.contact?['f-contact','Please add an email or phone number.']:!body.d1&&!body.d2?['f-d1','Please pick at least one day.']:(()=>{const i=body.people.findIndex(p=>!p.name);return i<0?null:['a-name-'+i,`Please add a name for ticket ${i+1}.`]})();
+  const bad=!body.name?['f-name','Please add your name.']:body.phone.replace(/\D/g,'').length<10?['f-phone','Please add a phone number, including the area code.']:body.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)?['f-email','That email doesn\'t look right. Check it, or leave it blank.']:!body.d1&&!body.d2?['f-d1','Please pick at least one day.']:(()=>{const i=body.people.findIndex(p=>!p.name);return i<0?null:['a-name-'+i,`Please add a name for ticket ${i+1}.`]})();
+  body.contact=body.phone+(body.email?' / '+body.email:'');
   if(bad){$('formmsg').textContent=bad[1];$(bad[0]).focus();return}
   $('save').disabled=true;$('formmsg').textContent='Sending…';
   try{
