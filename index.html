@@ -106,7 +106,7 @@ footer .wrap{text-shadow:0 1px 6px rgba(0,0,0,.6)}
       <div class="day"><b>Sat, Jan 2</b><span>1:00 to 5:00 pm</span><span class="left" id="left-d2">&nbsp;</span></div>
     </div>
     <p style="margin-top:16px"><b style="color:#fff">Where:</b> <a id="venue" href="https://www.google.com/maps/search/?api=1&amp;query=900%2047%20Ave%20SW%2C%20Calgary%20AB%20T2S%203C8%2C%20Canada" target="_blank" rel="noopener">900 47 Ave SW, Calgary AB T2S 3C8</a> <span class="note" style="color:var(--ice)">(both days)</span></p>
-    <p class="snack"><b>Bring a snack to share!</b> Chips, cookies, veggies, your favourite treat. We'll have drinks and plates ready.</p>
+    <p class="snack"><b>Bring your own snacks!</b> Pack whatever food you'll want for the afternoon. We'll have drinks and plates ready.</p>
     <a class="cta" href="#signup">Sign up</a>
   </div>
   <figure class="fan" id="fan" role="img" aria-label="Seven Altered booster packs fanned out"><figcaption>7 boosters in every ticket</figcaption></figure>
@@ -114,7 +114,7 @@ footer .wrap{text-shadow:0 1px 6px rgba(0,0,0,.6)}
 
 <section id="tickets"><div class="wrap">
   <h2>Tickets</h2>
-  <p class="lead">One ticket covers you for one day or both days, same price. Please bring snacks to share. We'll provide drinks and plates.</p>
+  <p class="lead">One ticket covers you for one day or both days, same price. Bring your own snacks and food. We'll provide drinks and plates.</p>
   <div class="grid2" role="radiogroup" aria-label="Ticket">
     <div class="box pick" role="radio" tabindex="0" aria-checked="true" data-k="ticket" data-v="basic">
       <div class="price">$15 <small>per person</small></div>
@@ -185,7 +185,7 @@ footer .wrap{text-shadow:0 1px 6px rgba(0,0,0,.6)}
   </div>
 </div></section>
 
-<footer><div class="wrap">Bring a snack to share. We'll have drinks and plates. Need to change a booking? Message the organizer. See you in the new year.<br>Altered and its artwork are &copy; Equinox. This is a fan-run community event, not affiliated with Equinox.</div></footer>
+<footer><div class="wrap">Bring your own snacks and food. We'll have drinks and plates. Need to change a booking? Message the organizer. See you in the new year.<br>Altered and its artwork are &copy; Equinox. This is a fan-run community event, not affiliated with Equinox.</div></footer>
 
 <script>
 {
@@ -273,7 +273,7 @@ $('form').addEventListener('submit',async e=>{
     $('done').innerHTML=`<h3>You're in!</h3><p>Your order code</p><p class="code">${esc(r.order)}</p>
       <p>${body.people.length} ticket${body.people.length>1?'s':''} for ${esc(days)}: ${body.people.map(p=>esc(p.name)).join(', ')}.</p>
       <p><b>Total $${esc(r.total)}.</b> ${body.pay==='etransfer'?`Please e-Transfer to <b>craigery@me.com</b> and put <b>${esc(r.order)}</b> in the message.`:'Pay with cash at the door.'}</p>
-      <p><b>Don't forget a snack to share!</b> We'll have drinks and plates.</p>
+      <p><b>Don't forget to bring your own snacks!</b> We'll have drinks and plates.</p>
       <p class="note">Need to change something? Message the organizer with your order code.</p>`;
     $('done').hidden=false;$('form').hidden=true;$('gate').textContent='';$('done').scrollIntoView({block:'center'});
     load();
