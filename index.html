@@ -53,6 +53,10 @@ section{padding:48px 0;border-bottom:1px solid var(--line)}
 .pick[aria-checked=true]::after{content:"\2713  Selected";background:var(--hot);border-color:var(--hot);color:#fff}
 .pick b,.pick h3{padding-right:90px}
 .picked{margin:10px 0 0;min-height:1.5em}
+.snack{margin-top:14px;background:#123a45;border-left:4px solid var(--hot);border-radius:10px;padding:10px 14px;color:#fff !important}
+.snack b{color:var(--hot)}
+.loot-h{margin:16px 0 0;font-weight:700}
+.tick.loot li::before{background:var(--soft)}
 @media(prefers-reduced-motion:reduce){.pick{transition:none}.pick:active{transform:none}}
 form{display:grid;gap:18px;max-width:820px}
 label.f{display:grid;gap:6px;font-weight:600}
@@ -99,6 +103,7 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:14px}
       <div class="day"><b>Sat, Jan 2</b><span>1:00 to 5:00 pm</span><span class="left" id="left-d2">&nbsp;</span></div>
     </div>
     <p style="margin-top:16px"><b style="color:#fff">Where:</b> <a id="venue" href="https://www.google.com/maps/search/?api=1&amp;query=900%2047%20Ave%20SW%2C%20Calgary%20AB%20T2S%203C8%2C%20Canada" target="_blank" rel="noopener">900 47 Ave SW, Calgary AB T2S 3C8</a> <span class="note" style="color:var(--ice)">(both days)</span></p>
+    <p class="snack"><b>Bring a snack to share!</b> Chips, cookies, veggies, your favourite treat. We'll have drinks and plates ready.</p>
     <a class="cta" href="#signup">Sign up</a>
   </div>
   <figure class="fan" id="fan" role="img" aria-label="Seven Altered booster packs fanned out"><figcaption>7 boosters in every ticket</figcaption></figure>
@@ -106,7 +111,7 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:14px}
 
 <section id="tickets"><div class="wrap">
   <h2>Tickets</h2>
-  <p class="lead">One ticket covers you for one day or both days, same price. Bring your own snacks. Drinks and plates are provided.</p>
+  <p class="lead">One ticket covers you for one day or both days, same price. Please bring snacks to share. We'll provide drinks and plates.</p>
   <div class="grid2" role="radiogroup" aria-label="Ticket">
     <div class="box pick" role="radio" tabindex="0" aria-checked="true" data-k="ticket" data-v="basic">
       <div class="price">$15 <small>per person</small></div>
@@ -115,8 +120,10 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:14px}
     </div>
     <div class="box pick" role="radio" tabindex="-1" aria-checked="false" data-k="ticket" data-v="gift">
       <div class="price">$25 <small>per person</small></div>
-      <h3 style="margin-top:12px">Entry plus a random gift</h3>
-      <ul class="tick"><li>Everything in Entry</li><li>One gift, chosen at random. Every gift is worth over $10 at retail.</li></ul>
+      <h3 style="margin-top:12px">Entry plus Mystery Loot</h3>
+      <ul class="tick"><li>Everything in Entry</li><li>One Mystery Loot prize, drawn at random. Every prize is worth over $10 at retail.</li></ul>
+      <p class="loot-h">Mystery Loot could be:</p>
+      <ul class="tick loot"><li>An autographed token card by Kari Furness</li><li>An Adventure track</li><li>Promo boosters</li><li>Unique cards and alt-art foil cards</li><li>3 booster packs</li><li>Hero and companion acrylic token packs</li></ul>
     </div>
   </div>
   <p class="note picked" id="picked-ticket" aria-live="polite"></p>
@@ -173,7 +180,7 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:14px}
   </div>
 </div></section>
 
-<footer><div class="wrap">Bring your own snacks. Drinks and plates provided. Need to change a booking? Message the organizer. See you in the new year.<br>Altered is a trademark of Equinox. This is a fan-run community event, not affiliated with Equinox.</div></footer>
+<footer><div class="wrap">Bring a snack to share. We'll have drinks and plates. Need to change a booking? Message the organizer. See you in the new year.<br>Altered is a trademark of Equinox. This is a fan-run community event, not affiliated with Equinox.</div></footer>
 
 <script>
 {
@@ -193,7 +200,7 @@ function readPeople(){people=people.map((p,i)=>({name:$('a-name-'+i)?.value??p.n
 function drawPeople(){
   $('people').innerHTML=people.map((p,i)=>`<div class="person"><b>${i+1}</b>
     <label>Attendee name<input type="text" id="a-name-${i}" maxlength="60" value="${esc(p.name)}"></label>
-    <label>Ticket<select id="a-ticket-${i}"><option value="basic"${p.ticket==='basic'?' selected':''}>$15 Entry</option><option value="gift"${p.ticket==='gift'?' selected':''}>$25 Entry + random gift</option></select></label>
+    <label>Ticket<select id="a-ticket-${i}"><option value="basic"${p.ticket==='basic'?' selected':''}>$15 Entry</option><option value="gift"${p.ticket==='gift'?' selected':''}>$25 Entry + Mystery Loot</option></select></label>
     <label>Deck<select id="a-deck-${i}"><option value="play"${p.deck==='play'?' selected':''}>I'll build at the event</option><option value="build"${p.deck==='build'?' selected':''}>Build my deck for me</option><option value="early"${p.deck==='early'?' selected':''}>Boosters early</option></select></label></div>`).join('');
   total();
 }
@@ -261,6 +268,7 @@ $('form').addEventListener('submit',async e=>{
     $('done').innerHTML=`<h3>You're in!</h3><p>Your order code</p><p class="code">${esc(r.order)}</p>
       <p>${body.people.length} ticket${body.people.length>1?'s':''} for ${esc(days)}: ${body.people.map(p=>esc(p.name)).join(', ')}.</p>
       <p><b>Total $${esc(r.total)}.</b> ${body.pay==='etransfer'?`Please e-Transfer to <b>craigery@me.com</b> and put <b>${esc(r.order)}</b> in the message.`:'Pay with cash at the door.'}</p>
+      <p><b>Don't forget a snack to share!</b> We'll have drinks and plates.</p>
       <p class="note">Need to change something? Message the organizer with your order code.</p>`;
     $('done').hidden=false;$('form').hidden=true;$('gate').textContent='';$('done').scrollIntoView({block:'center'});
     load();
