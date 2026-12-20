@@ -91,11 +91,31 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 footer{padding:clamp(160px,22vw,280px) 0 32px;color:#fff;font-size:14px;background:linear-gradient(180deg,var(--bg) 0%,rgba(14,28,58,0) 22%,rgba(14,28,58,0) 55%,rgba(14,28,58,.88) 100%),url(images/art-valley.webp) center 45%/cover}
 footer .wrap{text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.year{background:var(--deep);color:#fff;border:0;position:relative;overflow:hidden;padding:56px 0}
+.year .wrap{position:relative}
+.ny{color:var(--gold);font-weight:700;font-size:17px;margin:0 0 6px}
+.year h2{font-size:clamp(32px,6vw,52px);margin-bottom:10px}
+.year .lead{color:var(--ice);font-size:17px}
+.spark{position:absolute;color:var(--gold);pointer-events:none;line-height:1;opacity:.9}
+.show{position:relative;border-radius:18px;overflow:hidden;background:#0a1530;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:clamp(300px,58vw,620px);outline:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;margin:0;overflow:hidden}
+.slide .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(26px) brightness(.5)}
+.slide .ph{position:relative;display:block;width:100%;height:100%;object-fit:contain}
+.ctrl{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:16px}
+.ctrl button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.28);min-width:48px}
+.ctrl button:hover{background:rgba(255,255,255,.2)}
+.count{min-width:5.5em;text-align:center;color:var(--ice);font-weight:700}
+.bar{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--gold)}
+.bar.run{animation:fill var(--d) linear forwards}
+@keyframes fill{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.bar{display:none}}
 @media(max-width:820px){header{background:linear-gradient(180deg,rgba(14,28,58,.9) 0%,rgba(14,28,58,.78) 60%,rgba(14,28,58,.35) 100%),url(images/art-city.webp) 60% center/cover #152d57}header .wrap,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.fan{height:300px}.fan img{width:105px;bottom:56px}.person{grid-template-columns:2rem minmax(0,1fr)}.person label:not(:first-of-type){grid-column:2}}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><a href="#top">Event</a><a href="#tickets">Tickets</a><a href="#signup">Sign up</a><a href="#players">Who's coming</a></div></nav>
+<nav><div class="wrap"><a href="#top">Event</a><a href="#year">Our year</a><a href="#tickets">Tickets</a><a href="#signup">Sign up</a><a href="#players">Who's coming</a></div></nav>
 
 <header id="top"><div class="wrap">
   <div>
@@ -111,6 +131,25 @@ footer .wrap{text-shadow:0 1px 6px rgba(0,0,0,.6)}
   </div>
   <figure class="fan" id="fan" role="img" aria-label="Seven Altered booster packs fanned out"><figcaption>7 boosters in every ticket</figcaption></figure>
 </div></header>
+
+<section id="year" class="year" aria-labelledby="year-h"><div class="wrap">
+  <span class="spark" style="top:-18px;right:4%;font-size:34px" aria-hidden="true">&#10022;</span>
+  <span class="spark" style="top:26px;right:13%;font-size:16px" aria-hidden="true">&#10022;</span>
+  <span class="spark" style="top:4px;right:21%;font-size:22px;color:var(--ice)" aria-hidden="true">&#10022;</span>
+  <p class="ny">Happy New Year!</p>
+  <h2 id="year-h">What a year it's been</h2>
+  <p class="lead">Hanging out, playing games, enjoying time together. Thank you for an amazing 2026. Let's start 2027 the same way: at the table, with friends.</p>
+  <div class="show">
+    <div class="track" id="track" tabindex="0" role="region" aria-roledescription="slideshow" aria-label="Photos from our year of Altered game days"></div>
+    <div class="bar" id="bar"></div>
+  </div>
+  <div class="ctrl">
+    <button type="button" id="prev" aria-label="Previous photo">&#8592;</button>
+    <button type="button" id="play" aria-label="Pause slideshow">Pause</button>
+    <span class="count" id="count" aria-live="polite">1 / 25</span>
+    <button type="button" id="next" aria-label="Next photo">&#8594;</button>
+  </div>
+</div></section>
 
 <section id="tickets"><div class="wrap">
   <h2>Tickets</h2>
@@ -279,6 +318,34 @@ $('form').addEventListener('submit',async e=>{
     load();
   }catch{$('formmsg').textContent='Couldn\'t send. Check your connection and try again.';$('save').disabled=false}
 });
+
+// Slideshow: 25 photos from the year, auto-advancing.
+{
+  const N=25,D=5000,track=$('track'),bar=$('bar');
+  track.innerHTML=Array.from({length:N},(_,i)=>{const src=`images/year/photo-${String(i+1).padStart(2,'0')}.webp`;
+    return `<figure class="slide" aria-roledescription="slide" aria-label="${i+1} of ${N}"><img class="bg" src="${src}" alt="" loading="lazy" decoding="async"><img class="ph" src="${src}" alt="Friends playing Altered, photo ${i+1} of ${N}" loading="lazy" decoding="async"></figure>`}).join('');
+  bar.style.setProperty('--d',D+'ms');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i=0,playing=!still,hover=false,visible=false,timer=null;
+  const cur=()=>Math.round(track.scrollLeft/track.clientWidth);
+  function go(n,smooth=true){i=(n+N)%N;track.scrollTo({left:i*track.clientWidth,behavior:smooth&&!still&&Math.abs(n-cur())===1?'smooth':'auto'});$('count').textContent=`${i+1} / ${N}`;restart()}
+  function restart(){
+    clearTimeout(timer);bar.classList.remove('run');void bar.offsetWidth;
+    if(playing&&!hover&&visible){bar.classList.add('run');timer=setTimeout(()=>go(i+1),D)}
+  }
+  function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';$('play').setAttribute('aria-label',p?'Pause slideshow':'Play slideshow');restart()}
+  $('prev').addEventListener('click',()=>go(i-1));
+  $('next').addEventListener('click',()=>go(i+1));
+  $('play').addEventListener('click',()=>setPlay(!playing));
+  track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
+  // Swipes: keep the count in step and restart the timer.
+  let st;track.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const c=cur();if(c!==i){i=c;$('count').textContent=`${i+1} / ${N}`;restart()}},120)},{passive:true});
+  const show=track.parentElement;
+  show.addEventListener('mouseenter',()=>{hover=true;restart()});show.addEventListener('mouseleave',()=>{hover=false;restart()});
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting;restart()},{threshold:.35}).observe(show);
+  addEventListener('resize',()=>track.scrollTo({left:i*track.clientWidth}));
+  setPlay(playing);
+}
 
 load();
 }
