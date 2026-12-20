@@ -40,7 +40,8 @@ header p{color:var(--ice);font-size:17px;max-width:56ch}
 .about p{margin:0;padding:0 16px 14px;color:var(--ice)}
 .fan{position:relative;height:430px;margin:0}
 .fan img{position:absolute;left:50%;bottom:76px;width:150px;height:auto;transform-origin:50% 100%;transform:translateX(-50%) rotate(var(--r));filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
-.fan figcaption{position:absolute;left:0;right:0;bottom:0;text-align:center;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.fan figcaption{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:10px;white-space:nowrap;background:var(--gold);color:#14264a;font-weight:800;font-size:19px;line-height:1.1;padding:8px 20px 8px 12px;border-radius:99px;border:2px solid #fff3d1;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 6px rgba(234,184,74,.25)}
+.fan figcaption b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#14264a;color:var(--gold);font-family:Outfit,sans-serif;font-size:30px;font-weight:800}
 .band{height:clamp(200px,32vw,380px);background:center/cover}
 .band.portal{background-image:linear-gradient(180deg,var(--bg) 0%,rgba(0,0,0,0) 9%,rgba(0,0,0,0) 91%,var(--bg) 100%),url(images/art-portal.webp);background-position:center 40%}
 section{padding:48px 0;border-bottom:1px solid var(--line)}
@@ -144,7 +145,7 @@ footer .wrap{text-shadow:0 1px 6px rgba(0,0,0,.6)}
     <p style="margin-top:16px"><b style="color:#fff">Where:</b> <a id="venue" href="https://www.google.com/maps/search/?api=1&amp;query=900%2047%20Ave%20SW%2C%20Calgary%20AB%20T2S%203C8%2C%20Canada" target="_blank" rel="noopener">900 47 Ave SW, Calgary AB T2S 3C8</a> <span class="note" style="color:var(--ice)">(both days)</span></p>
     <p class="snack"><b>Bring your own snacks!</b> Pack whatever food you'll want for the afternoon. We'll have drinks and plates ready.</p>
   </div>
-  <figure class="fan" id="fan" role="img" aria-label="Seven Altered booster packs fanned out"><figcaption>7 boosters in every ticket</figcaption></figure>
+  <figure class="fan" id="fan" role="img" aria-label="Seven Altered booster packs fanned out"><figcaption><b>7</b> boosters in every ticket</figcaption></figure>
 </div></header>
 
 <section id="year" class="year" aria-labelledby="year-h"><div class="wrap">
