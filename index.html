@@ -6,14 +6,14 @@
 <title>Altered 2v2 New Year in Calgary</title>
 <meta name="description" content="Sign up for Altered 2v2 sealed on Jan 1 and Jan 2 in Calgary, 1 to 5 pm. Hosted by Kari and Ian.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f8fc,#0d1930);--ink:light-dark(#14264a,#eaf2fb);--soft:light-dark(#4d6283,#a8bad3);--deep:#152d57;--ice:#d8ebf8;--sky:light-dark(#2f8fca,#6cbbea);--gold:#eab84a;--goldink:light-dark(#8f6200,#f2c862);--moss:light-dark(#4d7f23,#9fd36b);--line:light-dark(#d3e0ec,#253c60);--card:light-dark(#ffffff,#142549);--ok:var(--moss)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-h1,h2,h3{font-family:Syne,Figtree,sans-serif;line-height:1.05;margin:0}
+h1,h2,h3{font-family:Outfit,Figtree,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
 h2{font-size:clamp(28px,5vw,40px);margin-bottom:12px}
 h3{font-size:20px;margin-bottom:8px}
 a{color:inherit}
@@ -28,10 +28,16 @@ header h1{font-size:clamp(34px,6vw,54px);font-weight:800;text-shadow:0 2px 12px 
 header p{color:var(--ice);font-size:17px;max-width:56ch}
 .days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
 .day{background:rgba(12,26,56,.72);border:1px solid rgba(216,235,248,.18);border-radius:14px;padding:14px 16px;backdrop-filter:blur(6px)}
-.day b{display:block;font-family:Syne;font-size:24px}
+.day b{display:block;font-family:Outfit;font-size:24px}
 .day span{color:var(--ice);font-size:15px}
 .day .left{color:#fff;font-weight:700;margin-top:6px;display:block}
-.cta{display:inline-block;margin-top:22px;background:var(--gold);color:#14264a;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:10px}
+.about{margin-top:16px;background:rgba(12,26,56,.72);backdrop-filter:blur(6px);border:1px solid rgba(216,235,248,.22);border-radius:12px;max-width:640px}
+.about summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.about summary::-webkit-details-marker{display:none}
+.about summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);transition:transform .2s;flex:none;margin-top:-4px}
+.about[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.about summary b{color:var(--gold)}
+.about p{margin:0;padding:0 16px 14px;color:var(--ice)}
 .fan{position:relative;height:430px;margin:0}
 .fan img{position:absolute;left:50%;bottom:76px;width:150px;height:auto;transform-origin:50% 100%;transform:translateX(-50%) rotate(var(--r));filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .fan figcaption{position:absolute;left:0;right:0;bottom:0;text-align:center;color:#fff;font-weight:700;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
@@ -42,7 +48,7 @@ section{padding:48px 0;border-bottom:1px solid var(--line)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-.price{font-family:Syne;font-size:46px;font-weight:800;line-height:1}
+.price{font-family:Outfit;font-size:46px;font-weight:800;line-height:1}
 .price small{font-size:16px;font-family:Figtree;font-weight:600;color:var(--soft)}
 .tick{list-style:none;padding:0;margin:12px 0 0}
 .tick li{padding:4px 0 4px 26px;position:relative}
@@ -72,7 +78,7 @@ legend{font-weight:700;padding:0 6px}
 .opt small{display:block;color:var(--soft);font-weight:400}
 .person{display:grid;grid-template-columns:2rem minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .person:first-of-type{border-top:0}
-.person b{font-family:Syne;font-size:20px;color:var(--goldink)}
+.person b{font-family:Outfit;font-size:20px;color:var(--goldink)}
 .person label{display:grid;gap:4px;font-size:13px;color:var(--soft);font-weight:600}
 button{font:inherit;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
 button.go{background:var(--gold);border-color:var(--gold);color:#14264a;font-size:17px;padding:12px 24px}
@@ -84,7 +90,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .msg:empty{display:none}
 .done{border-left-color:var(--ok)}
 .done h3{color:var(--ok)}
-.code{font-family:Syne;font-size:28px;letter-spacing:.02em}
+.code{font-family:Outfit;font-size:28px;letter-spacing:.02em}
 .plist{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
 .plist li{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
@@ -102,12 +108,12 @@ footer .wrap{text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .slide{position:absolute;inset:0;margin:0;overflow:hidden;opacity:0;transition:opacity 1.6s ease-in-out}
 .slide.on{opacity:1;z-index:1}
 .slide .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(26px) brightness(.5)}
-.slide .ph{position:relative;display:block;width:100%;height:100%;object-fit:contain}
+.slide .ph{position:absolute;inset:6%;display:block;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
 .slide.kb .ph,.slide.kb .bg{animation:var(--kb) var(--kbd) linear forwards}
-@keyframes kb0{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-2%,-1.5%)}}
-@keyframes kb1{from{transform:scale(1.14) translate(2%,1%)}to{transform:scale(1) translate(0,0)}}
-@keyframes kb2{from{transform:scale(1.02) translate(-1.5%,1%)}to{transform:scale(1.15) translate(1.5%,-1%)}}
-@keyframes kb3{from{transform:scale(1.12) translate(0,-2%)}to{transform:scale(1.01) translate(0,1.5%)}}
+@keyframes kb0{from{transform:scale(1) translate(0,0)}to{transform:scale(1.1) translate(-.8%,-.6%)}}
+@keyframes kb1{from{transform:scale(1.1) translate(.8%,.5%)}to{transform:scale(1) translate(0,0)}}
+@keyframes kb2{from{transform:scale(1.01) translate(-.8%,.5%)}to{transform:scale(1.1) translate(.8%,-.5%)}}
+@keyframes kb3{from{transform:scale(1.09) translate(0,-.8%)}to{transform:scale(1) translate(0,.6%)}}
 .track.paused .slide.kb .ph,.track.paused .slide.kb .bg{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.slide{transition:opacity .3s}.slide.kb .ph,.slide.kb .bg{animation:none}}
 .ctrl{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:16px}
@@ -128,13 +134,16 @@ footer .wrap{text-shadow:0 1px 6px rgba(0,0,0,.6)}
   <div>
     <h1>Altered 2v2 sealed: New Year in Calgary</h1>
     <p>Two afternoons of team sealed hosted by Kari and Ian, visiting from Minnesota. Kari is an Altered artist. Crack 7 boosters, build a deck, and play 2v2.</p>
+    <details class="about">
+      <summary><span><b>New to 2v2?</b> Here's how it works</span></summary>
+      <p>Altered 2v2 is a fun alternative format where you and a partner team up against two other players. This board game style format is awesome for casual fun. Don't worry, we'll teach you the new rules, and everyone will be on the same level with our sealed decks.</p>
+    </details>
     <div class="days">
       <div class="day"><b>Fri, Jan 1</b><span>1:00 to 5:00 pm</span><span class="left" id="left-d1">&nbsp;</span></div>
       <div class="day"><b>Sat, Jan 2</b><span>1:00 to 5:00 pm</span><span class="left" id="left-d2">&nbsp;</span></div>
     </div>
     <p style="margin-top:16px"><b style="color:#fff">Where:</b> <a id="venue" href="https://www.google.com/maps/search/?api=1&amp;query=900%2047%20Ave%20SW%2C%20Calgary%20AB%20T2S%203C8%2C%20Canada" target="_blank" rel="noopener">900 47 Ave SW, Calgary AB T2S 3C8</a> <span class="note" style="color:var(--ice)">(both days)</span></p>
     <p class="snack"><b>Bring your own snacks!</b> Pack whatever food you'll want for the afternoon. We'll have drinks and plates ready.</p>
-    <a class="cta" href="#signup">Sign up</a>
   </div>
   <figure class="fan" id="fan" role="img" aria-label="Seven Altered booster packs fanned out"><figcaption>7 boosters in every ticket</figcaption></figure>
 </div></header>
