@@ -98,11 +98,18 @@ footer .wrap{text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .year .lead{color:var(--ice);font-size:17px}
 .spark{position:absolute;color:var(--gold);pointer-events:none;line-height:1;opacity:.9}
 .show{position:relative;border-radius:18px;overflow:hidden;background:#0a1530;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:clamp(300px,58vw,620px);outline:none}
-.track::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;margin:0;overflow:hidden}
+.track{position:relative;height:clamp(300px,58vw,620px);outline:none;touch-action:pan-y}
+.slide{position:absolute;inset:0;margin:0;overflow:hidden;opacity:0;transition:opacity 1.6s ease-in-out}
+.slide.on{opacity:1;z-index:1}
 .slide .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(26px) brightness(.5)}
 .slide .ph{position:relative;display:block;width:100%;height:100%;object-fit:contain}
+.slide.kb .ph,.slide.kb .bg{animation:var(--kb) var(--kbd) linear forwards}
+@keyframes kb0{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-2%,-1.5%)}}
+@keyframes kb1{from{transform:scale(1.14) translate(2%,1%)}to{transform:scale(1) translate(0,0)}}
+@keyframes kb2{from{transform:scale(1.02) translate(-1.5%,1%)}to{transform:scale(1.15) translate(1.5%,-1%)}}
+@keyframes kb3{from{transform:scale(1.12) translate(0,-2%)}to{transform:scale(1.01) translate(0,1.5%)}}
+.track.paused .slide.kb .ph,.track.paused .slide.kb .bg{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.slide{transition:opacity .3s}.slide.kb .ph,.slide.kb .bg{animation:none}}
 .ctrl{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:16px}
 .ctrl button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.28);min-width:48px}
 .ctrl button:hover{background:rgba(255,255,255,.2)}
@@ -319,32 +326,43 @@ $('form').addEventListener('submit',async e=>{
   }catch{$('formmsg').textContent='Couldn\'t send. Check your connection and try again.';$('save').disabled=false}
 });
 
-// Slideshow: 25 photos from the year, auto-advancing.
+// Slideshow: 25 photos that dissolve into each other with a slow Ken Burns zoom.
 {
-  const N=25,D=5000,track=$('track'),bar=$('bar');
-  track.innerHTML=Array.from({length:N},(_,i)=>{const src=`images/year/photo-${String(i+1).padStart(2,'0')}.webp`;
-    return `<figure class="slide" aria-roledescription="slide" aria-label="${i+1} of ${N}"><img class="bg" src="${src}" alt="" loading="lazy" decoding="async"><img class="ph" src="${src}" alt="Friends playing Altered, photo ${i+1} of ${N}" loading="lazy" decoding="async"></figure>`}).join('');
+  const N=25,D=6000,FADE=1600,track=$('track'),bar=$('bar');
+  const src=i=>`images/year/photo-${String(i+1).padStart(2,'0')}.webp`;
+  track.innerHTML=Array.from({length:N},(_,i)=>`<figure class="slide" aria-roledescription="slide" aria-label="${i+1} of ${N}" aria-hidden="true"><img class="bg" alt="" decoding="async"><img class="ph" alt="Friends playing Altered, photo ${i+1} of ${N}" decoding="async"></figure>`).join('');
+  const slides=[...track.children];
+  // Load a photo only when it is about to show.
+  const load=n=>{for(const im of slides[(n+N)%N].querySelectorAll('img'))if(!im.src)im.src=src((n+N)%N)};
   bar.style.setProperty('--d',D+'ms');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let i=0,playing=!still,hover=false,visible=false,timer=null;
-  const cur=()=>Math.round(track.scrollLeft/track.clientWidth);
-  function go(n,smooth=true){i=(n+N)%N;track.scrollTo({left:i*track.clientWidth,behavior:smooth&&!still&&Math.abs(n-cur())===1?'smooth':'auto'});$('count').textContent=`${i+1} / ${N}`;restart()}
+  let i=-1,playing=!still,visible=false,timer=null;
+  function go(n){
+    n=(n+N)%N;load(n);load(n+1);
+    const el=slides[n];
+    el.classList.remove('kb');void el.offsetWidth;
+    el.style.setProperty('--kb','kb'+(n%4));el.style.setProperty('--kbd',(D+FADE*2)+'ms');el.classList.add('kb');
+    if(i>=0&&i!==n){const old=slides[i];old.classList.remove('on');old.setAttribute('aria-hidden','true');setTimeout(()=>{if(!old.classList.contains('on'))old.classList.remove('kb')},FADE+50)}
+    el.classList.add('on');el.setAttribute('aria-hidden','false');
+    i=n;$('count').textContent=`${i+1} / ${N}`;restart();
+  }
   function restart(){
     clearTimeout(timer);bar.classList.remove('run');void bar.offsetWidth;
-    if(playing&&!hover&&visible){bar.classList.add('run');timer=setTimeout(()=>go(i+1),D)}
+    track.classList.toggle('paused',!playing);
+    if(playing&&visible){bar.classList.add('run');timer=setTimeout(()=>go(i+1),D)}
   }
   function setPlay(p){playing=p;$('play').textContent=p?'Pause':'Play';$('play').setAttribute('aria-label',p?'Pause slideshow':'Play slideshow');restart()}
   $('prev').addEventListener('click',()=>go(i-1));
   $('next').addEventListener('click',()=>go(i+1));
   $('play').addEventListener('click',()=>setPlay(!playing));
   track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(i+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(i-1)}});
-  // Swipes: keep the count in step and restart the timer.
-  let st;track.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const c=cur();if(c!==i){i=c;$('count').textContent=`${i+1} / ${N}`;restart()}},120)},{passive:true});
+  // Swipe left or right on phones.
+  let sx=null;
+  track.addEventListener('pointerdown',e=>{sx=e.clientX});
+  track.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)go(i+(e.clientX<sx?1:-1));sx=null});
   const show=track.parentElement;
-  show.addEventListener('mouseenter',()=>{hover=true;restart()});show.addEventListener('mouseleave',()=>{hover=false;restart()});
   new IntersectionObserver(es=>{visible=es[0].isIntersecting;restart()},{threshold:.35}).observe(show);
-  addEventListener('resize',()=>track.scrollTo({left:i*track.clientWidth}));
-  setPlay(playing);
+  go(0);setPlay(playing);
 }
 
 load();
