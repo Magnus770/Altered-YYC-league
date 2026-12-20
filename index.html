@@ -90,7 +90,7 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:14px}
       <div class="day"><b>Fri, Jan 1</b><span>1:00 to 5:00 pm</span><span class="left" id="left-d1">&nbsp;</span></div>
       <div class="day"><b>Sat, Jan 2</b><span>1:00 to 5:00 pm</span><span class="left" id="left-d2">&nbsp;</span></div>
     </div>
-    <p style="margin-top:16px"><b style="color:#fff">Where:</b> <span id="venue">Venue in Calgary to be announced</span></p>
+    <p style="margin-top:16px"><b style="color:#fff">Where:</b> <a id="venue" href="https://www.google.com/maps/search/?api=1&amp;query=900%2047%20Ave%20SW%2C%20Calgary%20AB%20T2S%203C8%2C%20Canada" target="_blank" rel="noopener">900 47 Ave SW, Calgary AB T2S 3C8</a> <span class="note" style="color:var(--ice)">(both days)</span></p>
     <a class="cta" href="#signup">Sign up</a>
   </div>
   <figure class="fan" id="fan" role="img" aria-label="Seven Altered booster packs fanned out"><figcaption>7 boosters in every ticket</figcaption></figure>
@@ -201,7 +201,7 @@ function setList(d){
     $('list-'+k).innerHTML=ns.length?ns.map(n=>`<li>${esc(n)}</li>`).join(''):'<li class="note">No one yet. Be the first!</li>';
     $('left-'+k).textContent=`${ns.length} signed up`+(d.cap?` · ${Math.max(0,d.cap-ns.length)} of ${d.cap} spots left`:'');
   }
-  if(d.venue)$('venue').textContent=d.venue;
+  if(d.venue){$('venue').textContent=d.venue;$('venue').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.venue)}
   if(d.open===false){$('gate').textContent='Sign-ups are closed. Message the organizer if you still want to come.';$('save').disabled=true}
 }
 async function load(){
