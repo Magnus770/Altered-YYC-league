@@ -31,11 +31,11 @@ function setup() {
     sh.appendRow(HEAD);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold');
-    sh.getRange(2, 13, 999, 5).insertCheckboxes();
     sh.getRange('G2:G1000').setNumberFormat('$0');
   }
   // Older sheets: rename Contact to Phone and add the Email column.
   sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
+  moveRowsUp_(sh);
   const st = ss.getSheetByName(SETTINGS) || ss.insertSheet(SETTINGS);
   if (st.getLastRow() === 0) {
     st.getRange('A1:B4').setValues([
@@ -80,6 +80,34 @@ function rows_() {
   const sh = SpreadsheetApp.getActive().getSheetByName(SHEET);
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).getValues().filter(r => r[4] !== '');
+}
+
+// Last row that has an attendee name. Empty tick boxes don't count.
+function lastDataRow_(sh) {
+  const n = sh.getLastRow();
+  if (n < 2) return 1;
+  const v = sh.getRange(2, 5, n - 1, 1).getValues();
+  for (let k = v.length - 1; k >= 0; k--) if (v[k][0] !== '') return k + 2;
+  return 1;
+}
+
+// Older versions left empty tick boxes in rows 2-1000, so sign-ups landed below
+// row 1000. Move every sign-up up under the header and clear the empty rows.
+function moveRowsUp_(sh) {
+  const n = sh.getLastRow();
+  if (n < 2) return;
+  const all = sh.getRange(2, 1, n - 1, HEAD.length);
+  const rows = all.getValues().filter(r => r[4] !== '');
+  if (rows.length) {
+    sh.getRange(2, 1, rows.length, HEAD.length).setValues(rows);
+    sh.getRange(2, 13, rows.length, 5).insertCheckboxes();
+    sh.getRange(2, 7, rows.length, 1).setNumberFormat('$0');
+  }
+  if (n - 1 > rows.length) {
+    const rest = sh.getRange(rows.length + 2, 1, n - 1 - rows.length, HEAD.length);
+    rest.clearDataValidations();
+    rest.clearContent();
+  }
 }
 
 // Public name shown on the page: first name plus last initial.
@@ -143,8 +171,10 @@ function doPost(e) {
         d1 ? 'Yes' : '', d2 ? 'Yes' : '', pay, notes, false, false, false, false, false, email];
     });
     const sh = SpreadsheetApp.getActive().getSheetByName(SHEET);
-    sh.getRange(sh.getLastRow() + 1, 1, out.length, HEAD.length).setValues(out);
-    sh.getRange(sh.getLastRow() - out.length + 1, 13, out.length, 5).insertCheckboxes();
+    const start = lastDataRow_(sh) + 1;
+    sh.getRange(start, 1, out.length, HEAD.length).setValues(out);
+    sh.getRange(start, 13, out.length, 5).insertCheckboxes();
+    sh.getRange(start, 7, out.length, 1).setNumberFormat('$0');
 
     if (NOTIFY) {
       try {
